@@ -1,0 +1,36 @@
+ [
+    {
+        "id": "cristiano_ronaldo",
+        "name": "C. Ronaldo",
+        "meta": "Portugal • Centre Forward • Goal Poacher",
+        "level": 31,
+        "maxPoints": 60,
+        "baseStats": {
+            "off_awareness": 81, "ball_control": 78, "dribbling": 76, "tight_possession": 76,
+            "low_pass": 66, "lofted_pass": 68, "finishing": 82, "heading": 88, 
+            "set_piece": 78, "curl": 75, "speed": 80, "acceleration": 76,
+            "kicking_power": 88, "jump": 89, "physical_contact": 80, "balance": 75, "stamina": 74,
+            "def_awareness": 40, "def_engagement": 41, "tackling": 40, "aggression": 42,
+            "gk_awareness": 40, "gk_catching": 40, "gk_parrying": 40, "gk_reflexes": 40, "gk_reach": 40
+        },
+        "boosters": ["off_awareness", "finishing", "heading", "jump"],
+        "maxBuild": { "SHT": 8, "PAS": 0, "DRI": 4, "DEX": 12, "LBS": 8, "AER": 4, "DEF": 0 }
+    },
+    {
+        "id": "michael_owen",
+        "name": "Michael Owen",
+        "meta": "England • Madrid Chamartin B • Centre Forward",
+        "level": 32,
+        "maxPoints": 62,
+        "baseStats": {
+            "off_awareness": 78, "ball_control": 79, "dribbling": 81, "tight_possession": 78,
+            "low_pass": 67, "lofted_pass": 63, "finishing": 81, "heading": 72, 
+            "set_piece": 58, "curl": 68, "speed": 81, "acceleration": 83,
+            "kicking_power": 80, "jump": 72, "physical_contact": 67, "balance": 78, "stamina": 72,
+            "def_awareness": 49, "def_engagement": 49, "tackling": 48, "aggression": 50,
+            "gk_awareness": 40, "gk_catching": 40, "gk_parrying": 40, "gk_reflexes": 40, "gk_reach": 40
+        },
+        "boosters": ["off_awareness", "finishing", "speed", "acceleration"],
+        "maxBuild": { "SHT": 8, "PAS": 0, "DRI": 4, "DEX": 13, "LBS": 9, "AER": 0, "DEF": 0 }
+    }
+]

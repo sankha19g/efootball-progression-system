@@ -3,390 +3,142 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>eFootball 1:1 EFHUB Engine: Ronaldo 107</title>
+    <title>eFootball 107 Engine | Elite Progression</title>
+    <link rel="stylesheet" href="css/style.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Roboto+Mono:wght@700&display=swap');
-
-        :root {
-            --ef-accent: #00ff88;
-            --ef-blue: #3b82f6;
-            --ef-dark: #0a0a0c;
-        }
-
-        body {
-            background: var(--ef-dark);
-            color: white;
-            font-family: 'Inter', sans-serif;
-            margin: 0;
-            padding: 40px;
-            display: flex;
-            justify-content: center;
-            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 100%);
-        }
-
-        .container {
+        .booster-btn {
             width: 100%;
-            max-width: 1100px;
-            display: grid;
-            grid-template-columns: 350px 1fr 300px;
-            gap: 20px;
+            padding: 10px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #ccc;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
         }
-
-        section {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            padding: 24px;
-            backdrop-blur: 10px;
+        .booster-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0, 255, 163, 0.05);
         }
-
-        h2 { font-weight: 900; margin-top: 0; text-transform: uppercase; letter-spacing: -0.5px; font-size: 1.1rem; }
-        .accent { color: var(--ef-accent); }
-
-        .level-box { background: rgba(0,0,0,0.4); border-radius: 12px; padding: 16px; text-align: center; margin-bottom: 20px; border: 1px solid var(--ef-accent); }
-        .level-label { font-size: 9px; font-weight: 900; opacity: 0.4; text-transform: uppercase; letter-spacing: 2px; }
-        .level-value { font-size: 36px; font-weight: 900; font-family: 'Roboto Mono', monospace; color: var(--ef-accent); }
-        
-        .points-box { 
-            background: linear-gradient(135deg, var(--ef-accent), var(--ef-blue));
-            color: var(--ef-dark); padding: 12px; border-radius: 12px; text-align: center;
-            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.15);
-            margin-bottom: 12px;
-            font-weight: 900;
+        .booster-btn::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #444;
+            border-radius: 50%;
         }
-
-        .btn-action {
-            width: 100%; padding: 12px; border-radius: 10px; border: none;
-            background: white; color: black; font-weight: 900;
-            text-transform: uppercase; letter-spacing: 1px; cursor: pointer;
-            transition: 0.3s; margin-top: 8px; font-size: 10px;
+        .booster-btn.active::before {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
         }
-        .btn-action:hover { transform: scale(1.02); }
-        .btn-target { background: var(--ef-blue); color: white; margin-top: 4px; }
-        .btn-reset {
-            background: linear-gradient(135deg, #ff4d4d, #c0392b);
-            color: white; margin-top: 12px;
-            border: 1px solid rgba(255,77,77,0.4);
-            box-shadow: 0 4px 20px rgba(255, 50, 50, 0.25);
-        }
-        .btn-reset:hover { transform: scale(1.02); box-shadow: 0 6px 28px rgba(255,50,50,0.45); }
-
-        .category-row { 
-            display: flex; align-items: center; justify-content: space-between; 
-            padding: 10px; background: rgba(255,255,255,0.02); border-radius: 10px; margin-bottom: 6px;
-            border: 1px solid rgba(255,255,255,0.05);
-        }
-        .category-level { font-size: 16px; font-weight: 900; font-family: 'Roboto Mono'; color: white; }
-        
-        .btn-controls { display: flex; align-items: center; gap: 8px; }
-        .btn { 
-            width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2);
-            background: transparent; color: white; cursor: pointer; font-weight: 900; display: flex; 
-            align-items: center; justify-content: center; position: relative; font-size: 14px;
-        }
-        .cost-tag { 
-            position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%);
-            font-size: 7px; font-weight: 900; color: var(--ef-accent); 
-        }
-
-        .stat-card { 
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 7px 12px; background: rgba(0,0,0,0.2); border-radius: 8px;
-            margin-bottom: 3px;
-        }
-        .stat-name { font-size: 9px; font-weight: 700; opacity: 0.4; text-transform: uppercase; }
-        .stat-num { font-weight: 900; font-family: 'Roboto Mono'; font-size: 14px; }
-        .stat-boost { font-size: 8px; color: var(--ef-accent); font-weight: 900; margin-left: 4px; }
-
-        .rating-card { 
-            background: linear-gradient(180deg, #1e293b, #0f172a); 
-            border: 2px solid var(--ef-accent); border-radius: 16px; 
-            padding: 16px; text-align: center;
-        }
-        .rating-value { font-size: 60px; font-weight: 900; color: var(--ef-accent); }
-
-        .toggle-btn {
-            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-            color: white; border-radius: 8px; padding: 8px; cursor: pointer;
-            width: 100%; font-size: 9px; font-weight: 900; text-transform: uppercase;
-            margin-bottom: 6px; transition: 0.2s;
-        }
-        .toggle-btn.active { background: var(--ef-accent); color: var(--ef-dark); border-color: var(--ef-accent); }
-        .manager-box {
-            background: rgba(0,0,0,0.4); border-radius: 12px; padding: 14px;
-            margin-bottom: 10px; border: 1px solid var(--ef-blue);
-        }
-        .manager-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        .manager-badge {
-            background: var(--ef-blue); color: white; border-radius: 6px;
-            padding: 2px 8px; font-size: 11px; font-weight: 900; font-family: 'Roboto Mono';
-        }
-        .boost-tag { font-size: 8px; opacity: 0.5; margin-top: 3px; text-align: center; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <section>
-        <h2>⚡ eFHUB Engine Analysis</h2>
-        <div class="level-box">
-            <div class="level-label">Player Level (Ronaldo)</div>
-            <div class="level-value" id="disp-level">32</div>
-            <input type="range" min="1" max="50" value="32" id="ctrl-level">
+<div class="player-card">
+    <div class="header-row">
+        <div class="player-info">
+            <h1 id="player-name">C. Ronaldo</h1>
+            <p class="meta">Goal Poacher | Al Nassr | 🇵🇹 Portugal</p>
         </div>
+        <div class="rating-box">
+            <div class="ovr" id="ovr">86</div>
+            <div class="pos">CF</div>
+        </div>
+    </div>
 
-        <div class="manager-box">
-            <div class="manager-row">
-                <div class="level-label" style="opacity:1;">🧑‍💼 Manager Proficiency</div>
-                <div class="manager-badge" id="disp-manager-prof">88</div>
+    <div class="physical-stats">
+        <div class="stat-item">
+            <span class="label">Height</span>
+            <span class="value">187cm</span>
+        </div>
+        <div class="stat-item">
+            <span class="label">Weight</span>
+            <span class="value">83kg</span>
+        </div>
+        <div class="stat-item">
+            <span class="label">Age</span>
+            <span class="value">38</span>
+        </div>
+        <div class="stat-item">
+            <span class="label">Foot</span>
+            <span class="value">Right</span>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="stats-section">
+            <div class="stats-group">
+                <h3>Attacking</h3>
+                <div class="stats-list" id="stats-attacking">
+                    <!-- JS Injected -->
+                </div>
             </div>
-            <input type="range" min="70" max="89" value="88" id="ctrl-manager-prof" style="width:100%;">
-            <div class="boost-tag" id="disp-manager-hint">+1 (40–56) · +2 (57–84) · +3 (85–96)</div>
+            <div class="stats-group">
+                <h3>Defending</h3>
+                <div class="stats-list" id="stats-defending">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+            <div class="stats-group">
+                <h3>Athleticism</h3>
+                <div class="stats-list" id="stats-athleticism">
+                    <!-- JS Injected -->
+                </div>
+            </div>
         </div>
 
-        <div class="points-box">
-            <div class="level-label" style="opacity: 0.8;">Points Remaining</div>
-            <div id="disp-points">0</div>
+        <div class="sidebar">
+            <div class="prog-box">
+                <div class="level-row">
+                    <span class="label" style="text-transform: uppercase; font-size: 11px; font-weight: 800; color: #999;">Level</span>
+                    <span class="value" style="font-weight: 800;" id="level-val">32</span>
+                </div>
+                <input type="range" min="1" max="50" value="32" class="slider-input" id="level-range">
+                
+                <div class="level-row" style="margin-top: 20px;">
+                    <span class="label" style="text-transform: uppercase; font-size: 11px; font-weight: 800; color: #999;">Points</span>
+                    <span class="pts-badge" id="points">62</span>
+                </div>
+            </div>
+
+            <div class="prog-box">
+                <div id="prog-list">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+
+            <div class="prog-box" style="background: transparent; border: 1px solid #333;">
+                <div class="level-row" style="margin-bottom: 20px;">
+                    <span class="label" style="text-transform: uppercase; font-size: 11px; font-weight: 800; color: #999;">Boosts</span>
+                </div>
+                <button class="booster-btn active" id="btn-booster1" onclick="toggleBoost('booster1')">Striker Instinct (+2 OA/Fin/Acc/BC)</button>
+                <button class="booster-btn active" id="btn-booster2" onclick="toggleBoost('booster2')">Striker Instinct (+1 OA/Fin/Acc/BC)</button>
+                <button class="booster-btn active" id="btn-managerBooster" onclick="toggleBoost('managerBooster')">C. Fabregas (+1 Def Eng / Lofted Pass)</button>
+            </div>
+
+            <div class="prog-box" style="background: transparent; border: 1px solid #333;">
+                <div class="level-row">
+                    <span class="label" style="text-transform: uppercase; font-size: 11px; font-weight: 800; color: #999;">Manager</span>
+                    <span class="value" style="font-weight: 800;" id="manager-val">88</span>
+                </div>
+                <input type="range" min="70" max="89" value="89" class="slider-input" id="manager-range">
+            </div>
+
+            <button class="btn-action btn-max" onclick="autoMax()">AUTO ALLOCATE</button>
+            <button class="btn-action btn-reset" onclick="resetProg()">RESTORE BASE</button>
         </div>
-
-        <button class="toggle-btn active" id="btn-special" onclick="toggleBoost('special')">Fabregas Booster (+1 LP/TAC)</button>
-        <button class="toggle-btn active" id="btn-boostA" onclick="toggleBoost('boostA')">Striker Instinct (+3 OA/Fin/Acc/BC)</button>
-        <button class="toggle-btn active" id="btn-boostB" onclick="toggleBoost('boostB')">Striker Instinct (+1 OA/Fin/Acc/BC)</button>
-        
-        <button class="btn-action" onclick="autoMax()">✨ AUTO MAX (Search)</button>
-        <button class="btn-action btn-target" onclick="applyTarget()">🚀 Apply Target (10-0-4-12-8-4)</button>
-        <button class="btn-action btn-reset" onclick="resetBuild()">🔄 Reset All to 0</button>
-
-        <div style="margin-top: 16px;" id="cat-list"></div>
-    </section>
-
-    <section>
-        <h2>📊 Statistics (EFHUB Logic)</h2>
-        <div id="stats-list"></div>
-    </section>
-
-    <div style="display: flex; flex-direction: column; gap: 20px;">
-        <div class="rating-card">
-            <div class="level-label">Display OVR (Math.floor)</div>
-            <div class="rating-value" id="disp-rating">86</div>
-            <div class="level-label">eFHUB Precise: <span id="disp-precise" class="accent">86.47</span></div>
-        </div>
-        <section style="font-size: 10px; opacity: 0.6;">
-            <p><strong>EFHUB Reverse-Engineered Weights:</strong><br>
-            Finishing: <span class="accent">358</span><br>
-            OA: <span class="accent">210</span><br>
-            Acc/BC/KP/Bal: <span class="accent">123</span><br>
-            Speed/Height: <span class="accent">99</span>.</p>
-        </section>
     </div>
 </div>
 
-<script>
-    // Base stats = true raw card values (no external boosts)
-    const baseStats = {
-        off_awareness: 77, finishing: 78, ball_control: 74, dribbling: 76, tight_possession: 74,
-        low_pass: 68, lofted_pass: 61, set_piece: 74, curl: 73, speed: 80, acceleration: 75,
-        kicking_power: 84, jump: 84, physical_contact: 78, balance: 69, stamina: 73,
-        heading: 84, def_awareness: 41, def_engagement: 42, tackling: 42, aggression: 43,
-        // GK stats: 40 for outfield players (confirmed from eFHUB)
-        gk_catching: 40, gk_parrying: 40, gk_reflexes: 40, gk_reach: 40
-    };
-
-    const categories = [
-        { id: 'shooting', label: 'Shooting', stats: ['finishing', 'set_piece', 'curl'] },
-        { id: 'passing', label: 'Passing', stats: ['low_pass', 'lofted_pass'] },
-        { id: 'dribbling', label: 'Dribbling', stats: ['ball_control', 'dribbling', 'tight_possession'] },
-        { id: 'dexterity', label: 'Dexterity', stats: ['off_awareness', 'acceleration', 'balance'] },
-        { id: 'lower_body', label: 'Lower Body', stats: ['speed', 'kicking_power', 'stamina'] },
-        { id: 'aerial', label: 'Aerial Strength', stats: ['heading', 'jump', 'physical_contact'] },
-        { id: 'defending', label: 'Defending', stats: ['def_awareness', 'def_engagement', 'tackling', 'aggression'] }
-    ];
-
-    // EFHub Internal Coefficients for CF
-    const coefficients = {
-        off_awareness: 210, finishing: 358, ball_control: 123, acceleration: 123, kicking_power: 123,
-        balance: 123, speed: 99, physical_contact: 86, jump: 86, dribbling: 62, heading: 62,
-        tight_possession: 37, low_pass: 37, stamina: 37, lofted_pass: 12, def_engagement: 12,
-        tackling: 12, aggression: 12, set_piece: 12, curl: 12, def_awareness: 0,
-        // GK stats have 0 weight for CF position
-        gk_catching: 0, gk_parrying: 0, gk_reflexes: 0, gk_reach: 0
-    };
-    let playerLevel = 32;
-    let managerProf = 70; // Default: No Manager (prof 70) — matches eFHUB default
-    let progression = { shooting: 0, passing: 0, dribbling: 0, dexterity: 0, lower_body: 0, aerial: 0, defending: 0 };
-    let spentPoints = 0;
-    let boosts = { special: true, boostA: true, boostB: true };
-
-    // Manager proficiency threshold table (from eFootball research)
-    // Returns [plus1_max, plus2_max] — stats 40..p1max=+1, p1max+1..p2max=+2, above p2max=+3
-    // If p2max is null, no +3 tier exists at that proficiency
-    const PROF_TABLE = {
-        70: [94, null], 71: [94, null], 72: [94, null], 73: [94, null],
-        74: [94, null], 75: [94, null], 76: [94, null],
-        77: [94, 97],   // +1: 40-94, +2: 95-97, no +3
-        78: [87, 97],
-        79: [76, 97],   80: [76, 97],
-        81: [69, 97],   82: [69, 97],
-        83: [66, 97],
-        84: [61, 92],   85: [61, 92],
-        86: [58, 89],
-        87: [58, 87],
-        88: [56, 84],
-        89: [55, 83]
-    };
-
-    function getManagerBonus(baseStat) {
-        const [p1max, p2max] = PROF_TABLE[managerProf] || [94, null];
-        if (baseStat < 40) return 0;
-        if (p2max === null) return baseStat <= p1max ? 1 : 2;
-        if (baseStat <= p1max) return 1;
-        if (baseStat <= p2max) return 2;
-        return 3;
-    }
-
-    function getProfHint(prof) {
-        const [p1, p2] = PROF_TABLE[prof] || [94, null];
-        if (p2 === null) return `+1 (40–${p1}) · +2 (${p1+1}–97) · no +3 tier`;
-        return `+1 (40–${p1}) · +2 (${p1+1}–${p2}) · +3 (${p2+1}–96)`;
-    }
-
-    const strikerInstinctStats = ['off_awareness', 'finishing', 'acceleration', 'ball_control'];
-    const fabregasBoostStats = ['lofted_pass', 'tackling'];
-
-    function toggleBoost(type) {
-        boosts[type] = !boosts[type];
-        document.getElementById(`btn-${type}`).classList.toggle('active');
-        render();
-    }
-
-    function getCost(currentVal) {
-        if (currentVal < 4) return 1; if (currentVal < 8) return 2; if (currentVal < 12) return 3; if (currentVal < 16) return 4; return 6;
-    }
-
-    function getStatValue(key, prog) {
-        const base = baseStats[key] ?? 40;
-        const progBonus = categories.reduce((s, c) => c.stats.includes(key) ? s + prog[c.id] : s, 0);
-        const statForManagerCalc = base + progBonus; // manager reads the trained base, not item boosts
-        const managerBonus = getManagerBonus(statForManagerCalc);
-        let val = statForManagerCalc + managerBonus;
-        if (boosts.special && fabregasBoostStats.includes(key)) val += 1;
-        if (boosts.boostA && strikerInstinctStats.includes(key)) val += 3;
-        if (boosts.boostB && strikerInstinctStats.includes(key)) val += 1;
-        return val;
-    }
-
-    function getManagerBonusForKey(key, prog) {
-        const base = baseStats[key] ?? 40;
-        const progBonus = categories.reduce((s, c) => c.stats.includes(key) ? s + prog[c.id] : s, 0);
-        return getManagerBonus(base + progBonus);
-    }
-
-    function calculateRating(tempProg = null) {
-        const prog = tempProg || progression;
-        // Calibrated to eFHUB data points:
-        //  • prof70 + 0 prog + no boosters = 86 (precise ~86.47)
-        //  • prof89 + MAX build + 2x Striker = 107 (precise ~107.39)
-        // Height anchor & weak foot terms removed — replaced by BASE_OFFSET
-        const BASE_OFFSET = 500; // keeps (t+500)/1000 scale; offset absorbed into stat sum
-        let t = 0;
-
-        Object.keys(coefficients).forEach(key => {
-            const val = getStatValue(key, prog);
-            const normalized = val > 25 ? val - 25 : 0;
-            t += normalized * coefficients[key];
-        });
-
-        const precise = (t + BASE_OFFSET) / 1000;
-        return precise;
-    }
-
-    function applyTarget() {
-        resetBuild();
-        const targets = { shooting: 10, passing: 0, dribbling: 4, dexterity: 12, lower_body: 8, aerial: 4, defending: 0 };
-        Object.keys(targets).forEach(id => {
-            for(let i=0; i<targets[id]; i++) {
-                progression[id]++;
-                spentPoints += getCost(progression[id]-1);
-            }
-        });
-        render();
-    }
-
-    function autoMax() {
-        resetBuild();
-        const total = (playerLevel - 1) * 2;
-        let rem = total;
-        while (rem > 0) {
-            let bestCat = null; let maxG = -1e9;
-            Object.keys(progression).forEach(id => {
-                const cost = getCost(progression[id]);
-                if (cost > rem) return;
-                const curr = calculateRating(progression);
-                const next = calculateRating({...progression, [id]: progression[id] + 1});
-                const gain = (next - curr) / cost;
-                if (gain > maxG) { maxG = gain; bestCat = id; }
-            });
-            if (!bestCat) break;
-            const finalCost = getCost(progression[bestCat]);
-            progression[bestCat]++;
-            spentPoints += finalCost;
-            rem -= finalCost;
-        }
-        render();
-    }
-
-    function resetBuild() { spentPoints = 0; Object.keys(progression).forEach(k => progression[k] = 0); render(); }
-
-    function render() {
-        const total = (playerLevel - 1) * 2;
-        const precise = calculateRating();
-        document.getElementById('disp-level').innerText = playerLevel;
-        document.getElementById('disp-points').innerText = total - spentPoints;
-        // On EFHub, OVR is usually Math.floor of the (t+500)/1000 calculation
-        document.getElementById('disp-rating').innerText = Math.round(precise); // Using Round for Visual parity
-        document.getElementById('disp-precise').innerText = precise.toFixed(2);
-
-        const catList = document.getElementById('cat-list');
-        catList.innerHTML = '';
-        categories.forEach(cat => {
-            const val = progression[cat.id];
-            catList.innerHTML += `<div class="category-row">
-                <div><div class='level-label'>${cat.label}</div><div class='category-level'>val: ${val}</div></div>
-                <div class="btn-controls"><button class="btn" onclick="mod('${cat.id}', -1)">-</button>
-                    <button class="btn" onclick="mod('${cat.id}', 1)">+<span class="cost-tag">${getCost(val)}p</span></button>
-                </div></div>`;
-        });
-
-        document.getElementById('stats-list').innerHTML = Object.keys(baseStats).map(key => {
-            const val = getStatValue(key, progression);
-            const bM = getManagerBonusForKey(key, progression);
-            const bF = (boosts.special && fabregasBoostStats.includes(key)) ? 1 : 0;
-            const bA = (boosts.boostA && strikerInstinctStats.includes(key)) ? 3 : 0;
-            const bX = (boosts.boostB && strikerInstinctStats.includes(key)) ? 1 : 0;
-            const totalBoost = bM + bF + bA + bX;
-            const boostColor = bM === 3 ? '#ffd700' : bM === 2 ? 'var(--ef-accent)' : '#aaa';
-            return `<div class='stat-card'><span class='stat-name'>${key.replace(/_/g,' ')}</span><div style='display:flex;align-items:center'><span class='stat-num ${val >= 90 ? 'accent' : ''}'>${val}</span><span class='stat-boost' style='color:${boostColor}'>+${totalBoost}</span></div></div>`;
-        }).join('');
-    }
-
-    window.mod = (id, d) => {
-        if (d > 0) {
-            const cost = getCost(progression[id]);
-            if (spentPoints + cost <= (playerLevel - 1) * 2) { progression[id]++; spentPoints += cost; }
-        } else if (progression[id] > 0) {
-            progression[id]--; spentPoints -= getCost(progression[id]);
-        }
-        render();
-    };
-
-    document.getElementById('ctrl-level').oninput = (e) => { playerLevel = parseInt(e.target.value); resetBuild(); };
-    document.getElementById('ctrl-manager-prof').oninput = (e) => {
-        managerProf = parseInt(e.target.value);
-        document.getElementById('disp-manager-prof').innerText = managerProf;
-        document.getElementById('disp-manager-hint').innerText = getProfHint(managerProf);
-        render();
-    };
-    render();
-</script>
+<script src="js/script.js"></script>
 </body>
 </html>

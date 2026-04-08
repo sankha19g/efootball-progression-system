@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eFootball 107 Engine | Elite Progression</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .booster-btn {
+            padding: 10px 15px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #ccc;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            flex: 1;
+        }
+        .booster-btn.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0, 255, 163, 0.05);
+        }
+        .booster-btn::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #444;
+            border-radius: 50%;
+        }
+        .booster-btn.active::before {
+            background: var(--accent);
+            box-shadow: 0 0 8px var(--accent);
+        }
+        .global-controls {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            border: 1px solid #222;
+        }
+        .booster-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Modal Styles */
+        .modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .modal-backdrop.active { display: flex; opacity: 1; }
+        .modal {
+            background: #141414;
+            width: 400px;
+            max-height: 80vh;
+            border-radius: 20px;
+            border: 1px solid #222;
+            padding: 30px;
+            overflow-y: auto;
+            transform: translateY(20px);
+            transition: 0.3s;
+        }
+        .modal-backdrop.active .modal { transform: translateY(0); }
+        .modal h2 { margin-bottom: 20px; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; color: #999; }
+        .player-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #1a1a1a;
+            border: 1px solid #222;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .player-list-item:hover { border-color: var(--accent); background: #1d1d1d; }
+        .player-list-item .name { font-weight: 800; font-size: 16px; color: #fff; }
+        .player-list-item .meta { font-size: 11px; color: #666; margin-top: 2px; }
+
+        .btn-plus {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: none;
+            color: #000;
+            font-size: 24px;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .btn-plus:hover { transform: scale(1.1); box-shadow: 0 0 15px var(--accent); }
+    </style>
+</head>
+<body>
+
+<div class="player-card">
+    <div class="header-row">
+        <div class="player-info" style="display: flex; align-items: center; gap: 40px; flex: 1;">
+            <div style="position: relative;">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <h1 id="player-display-name" style="font-size: 42px; font-weight: 800; color: #fff;">K. Mbappé</h1>
+                    <button class="btn-plus" onclick="openPlayerModal()">+</button>
+                </div>
+                <p class="meta" id="player-meta">France • Centre Forward • Goal Poacher</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-action btn-max" style="width: auto; padding: 8px 16px; margin: 0; font-size: 10px; letter-spacing: 1px;" onclick="autoMax()">AUTO ALLOCATE</button>
+                <button class="btn-action btn-reset" style="width: auto; padding: 8px 16px; margin: 0; font-size: 10px; letter-spacing: 1px;" onclick="resetProg()">RESTORE BASE</button>
+            </div>
+        </div>
+        <div class="rating-box">
+            <div class="ovr" id="ovr">86</div>
+            <div class="pos">CF</div>
+        </div>
+    </div>
+
+    <div class="physical-stats">
+        <div class="stat-item">
+            <span class="label">Height</span>
+            <span class="value">187cm</span>
+        </div>
+        <div class="stat-item">
+            <span class="label">Weight</span>
+            <span class="value">83kg</span>
+        </div>
+        <div class="stat-item">
+            <span class="label">Age</span>
+            <span class="value">38</span>
+        </div>
+        <div class="stat-item">
+            <span class="label">Foot</span>
+            <span class="value">Right</span>
+        </div>
+    </div>
+
+    <div class="global-controls">
+        <div class="control-group">
+            <div class="level-row" style="margin-bottom: 10px;">
+                <span class="label" style="text-transform: uppercase; font-size: 11px; font-weight: 800; color: #999;">Active Boosters</span>
+            </div>
+            <div class="booster-row">
+                <button class="booster-btn" id="btn-booster1" onclick="toggleBoost('booster1')">Striker Instinct (+2 OA/Fin/Acc/BC)</button>
+                <button class="booster-btn" id="btn-booster2" onclick="toggleBoost('booster2')">Striker Instinct (+1 OA/Fin/Acc/BC)</button>
+                <button class="booster-btn" id="btn-managerBooster" onclick="toggleBoost('managerBooster')">C. Fabregas (+1 Def Eng / Lofted Pass)</button>
+            </div>
+        </div>
+
+        <div class="control-group">
+            <div class="level-row" style="margin-bottom: 5px;">
+                <span class="label" style="text-transform: uppercase; font-size: 11px; font-weight: 800; color: #999;">Manager Proficiency</span>
+                <span class="value" style="font-weight: 800; color: var(--accent);" id="manager-val">70</span>
+            </div>
+            <input type="range" min="70" max="89" value="70" class="slider-input" id="manager-range" style="margin-top: 5px;">
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <div class="stats-section">
+            <div class="stats-group">
+                <h3>Attacking</h3>
+                <div class="stats-list" id="stats-attacking">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+            <div class="stats-group">
+                <h3>Defending</h3>
+                <div class="stats-list" id="stats-defending">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+            <div class="stats-group">
+                <h3>Athleticism</h3>
+                <div class="stats-list" id="stats-athleticism">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="prog-box">
+                <div class="level-row">
+                    <span class="label" style="text-transform: uppercase; font-size: 11px; font-weight: 800; color: #999;">Level</span>
+                    <span class="value" style="font-weight: 800;" id="level-val">32</span>
+                </div>
+                <input type="range" min="1" max="50" value="32" class="slider-input" id="level-range">
+                
+                <div class="level-row" style="margin-top: 20px;">
+                    <span class="label" style="text-transform: uppercase; font-size: 11px; font-weight: 800; color: #999;">Points</span>
+                    <span class="pts-badge" id="points">62</span>
+                </div>
+            </div>
+
+            <div class="prog-box">
+                <div id="prog-list">
+                    <!-- JS Injected -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="player-modal" onclick="closePlayerModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="margin: 0;">Select Player</h2>
+            <span style="cursor: pointer; font-size: 24px; color: #666;" onclick="closePlayerModal()">×</span>
+        </div>
+        <div id="modal-player-list">
+            <!-- Dynamic loading -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // Dynamic script loading with cache buster
+    const script = document.createElement('script');
+    script.src = 'js/script.js?v=' + new Date().getTime();
+    document.body.appendChild(script);
+</script>
+</body>
+</html>
